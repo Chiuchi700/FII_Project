@@ -1,45 +1,56 @@
 # 📊 FII Analyzer
 
-Pipeline de ingestão e preparação de Relatórios Gerenciais de Fundos Imobiliários (FIIs) publicados na B3/FNET.
+Pipeline completo para coleta, processamento e preparação de Relatórios Gerenciais de Fundos de Investimento Imobiliário (FIIs) disponibilizados pela B3/FNET.
 
-O projeto automatiza todo o processo de localização, validação e download dos relatórios gerenciais mais recentes dos FIIs, organizando os documentos por competência e gerando um catálogo de metadados que servirá como base para futuras etapas de análise automatizada.
-
----
-
-# Objetivos
-
-Este projeto faz parte da construção de um analisador automatizado de FIIs utilizando Inteligência Artificial.
-
-A arquitetura foi pensada para evoluir em etapas:
-
-- ✅ Buscar relatórios gerenciais automaticamente
-- ✅ Validar versões duplicadas
-- ✅ Baixar somente o relatório mais recente
-- ✅ Organizar os PDFs por competência
-- ✅ Gerar catálogo dos documentos
-- 🔜 Extração automática de texto
-- 🔜 Extração de indicadores financeiros
-- 🔜 Comparação entre competências
-- 🔜 Geração automática de insights utilizando LLMs
+O objetivo do projeto é construir uma plataforma capaz de automatizar a análise de FIIs utilizando técnicas de Engenharia de Dados, Processamento de Documentos, Busca Semântica e Inteligência Artificial.
 
 ---
 
-# Funcionalidades
+# 🎯 Objetivo
 
-Atualmente o projeto realiza:
+O FII Analyzer foi criado para automatizar todo o fluxo de obtenção e preparação de relatórios gerenciais de FIIs, transformando documentos PDF em dados estruturados prontos para análises avançadas e aplicações de IA.
 
-- Consulta automática na B3/FNET
-- Busca por ticker dos FIIs
-- Filtragem apenas de Relatórios Gerenciais
-- Validação de múltiplas versões do mesmo relatório
-- Download somente da versão mais recente
-- Decodificação automática do Base64 retornado pelo FNET
-- Organização dos PDFs por competência
-- Geração de catálogo CSV contendo os metadados dos documentos
+Ao final da evolução do projeto será possível:
+
+- Consultar relatórios históricos de FIIs
+- Comparar competências automaticamente
+- Extrair indicadores financeiros relevantes
+- Realizar buscas semânticas nos documentos
+- Implementar RAG (Retrieval-Augmented Generation)
+- Interagir com os relatórios através de LLMs
 
 ---
 
-# Estrutura do Projeto
+# 🚀 Funcionalidades Implementadas
+
+## Ingestão de Dados
+
+- Consulta automática à API da B3/FNET
+- Busca de relatórios por ticker
+- Filtragem de Relatórios Gerenciais
+- Identificação de versões duplicadas
+- Seleção automática da versão mais recente
+- Download automático dos PDFs
+- Organização por competência
+- Geração de catálogo de documentos
+
+## Processamento
+
+- Leitura automática dos PDFs
+- Extração do conteúdo textual
+- Limpeza e normalização dos textos
+- Geração de metadados
+- Exportação dos documentos processados
+
+## Chunking
+
+- Segmentação dos documentos em chunks
+- Preparação para embeddings
+- Exportação estruturada dos chunks
+
+---
+
+# 🏗️ Arquitetura do Projeto
 
 ```text
 FII_Project/
@@ -49,13 +60,8 @@ FII_Project/
 │
 ├── data/
 │   ├── metadata/
-│   │   └── reports.csv
-│   │
+│   ├── processed/
 │   └── raw/
-│       └── pdfs/
-│           ├── 2026-05/
-│           ├── 2026-06/
-│           └── ...
 │
 ├── src/
 │
@@ -69,106 +75,149 @@ FII_Project/
 │   │   └── report_catalog.py
 │   │
 │   ├── processing/
-│   │   ├── compare_reports.py
-│   │   └── extract_text.py
+│   │   ├── pdf_reader.py
+│   │   ├── cleaner.py
+│   │   ├── processor.py
+│   │   ├── metadata.py
+│   │   ├── exporter.py
+│   │   └── processing_pipeline.py
+│   │
+│   ├── chunking/
+│   │   ├── chunker.py
+│   │   └── chunk_exporter.py
+│   │
+│   ├── pipelines/
+│   │   ├── download_pipeline.py
+│   │   └── processing_pipeline.py
 │   │
 │   ├── utils/
-│   │   ├── date_utils.py
-│   │   └── path_utils.py
 │   │
-│   └── main.py
+│   ├── main.py
+│   └── __init__.py
 │
 ├── requirements.txt
+├── .gitignore
+├── .env
 └── README.md
 ```
 
 ---
 
-# Fluxo do Projeto
+# 🔄 Fluxo de Processamento
 
 ```text
-             Lista de FIIs
-                    │
-                    ▼
-        Consulta na API da B3/FNET
-                    │
-                    ▼
-      Busca das notícias do período
-                    │
-                    ▼
- Filtra apenas Relatórios Gerenciais
-                    │
-                    ▼
-Mantém apenas a versão mais recente
-                    │
-                    ▼
-Obtém o ID do documento
-                    │
-                    ▼
-Download do PDF (Base64)
-                    │
-                    ▼
-Organização por competência
-                    │
-                    ▼
-Geração do catálogo CSV
+Lista de FIIs
+      │
+      ▼
+Leitura do fiis.yaml
+      │
+      ▼
+Consulta API B3/FNET
+      │
+      ▼
+Busca de comunicados
+      │
+      ▼
+Filtra Relatórios Gerenciais
+      │
+      ▼
+Valida versões duplicadas
+      │
+      ▼
+Seleciona versão mais recente
+      │
+      ▼
+Download dos PDFs
+      │
+      ▼
+Geração do catálogo
+      │
+      ▼
+Leitura dos PDFs
+      │
+      ▼
+Extração de texto
+      │
+      ▼
+Limpeza do conteúdo
+      │
+      ▼
+Geração de metadados
+      │
+      ▼
+Exportação estruturada
+      │
+      ▼
+Chunking dos documentos
+      │
+      ▼
+Exportação dos chunks
+      │
+      ▼
+Preparação para Embeddings
 ```
 
 ---
 
-# Tecnologias Utilizadas
+# ⚙️ Tecnologias Utilizadas
+
+### Linguagem
 
 - Python 3.11+
+
+### Bibliotecas
+
 - Pandas
 - Requests
 - BeautifulSoup4
 - PyYAML
+- Pathlib
+
+### Próximas Tecnologias
+
+- LangChain
+- ChromaDB
+- OpenAI
+- Sentence Transformers
+- FAISS
 
 ---
 
-# Instalação
+# 📦 Instalação
 
-Clone o repositório
+Clone o repositório:
 
 ```bash
-git clone https://github.com/SEU_USUARIO/FII_Project.git
+git clone https://github.com/Chiuchi700/FII_Project.git
 ```
 
-Entre na pasta
+Entre na pasta:
 
 ```bash
 cd FII_Project
 ```
 
-Crie um ambiente virtual
-
-Windows
+Crie o ambiente virtual:
 
 ```bash
 python -m venv .venv
 ```
 
-Linux / Mac
+Ative o ambiente:
 
-```bash
-python3 -m venv .venv
-```
-
-Ative o ambiente
-
-Windows
+Windows:
 
 ```bash
 .venv\Scripts\activate
 ```
 
-Linux / Mac
+Linux/Mac:
 
 ```bash
 source .venv/bin/activate
 ```
 
-Instale as dependências
+Instale as dependências:
 
 ```bash
 pip install -r requirements.txt
@@ -176,11 +225,11 @@ pip install -r requirements.txt
 
 ---
 
-# Configuração
+# 🔧 Configuração
 
-Os FIIs monitorados ficam no arquivo
+Os FIIs monitorados são definidos em:
 
-```text
+```yaml
 config/fiis.yaml
 ```
 
@@ -188,128 +237,187 @@ Exemplo:
 
 ```yaml
 fiis:
-  - HGLG
+  - HGLG11
+  - KNRI11
+  - XPLG11
+  - CPTS11
 ```
-
-Basta adicionar ou remover tickers.
 
 ---
 
-# Executando
+# ▶️ Execução
 
-Execute
-
-```bash
-py -m src.main
-```
-
-ou
+Executar pipeline completo:
 
 ```bash
 python -m src.main
 ```
 
+ou
+
+```bash
+py -m src.main
+```
+
 ---
 
-# Estrutura de Saída
-
-Após a execução:
+# 📁 Estrutura de Saída
 
 ```text
 data/
 
 ├── metadata/
-│   └── reports.csv
+│
+├── processed/
+│   ├── documents/
+│   ├── metadata/
+│   └── chunks/
 │
 └── raw/
     └── pdfs/
-        ├── 2026-05/
-        │   ├── HGLG.pdf
-        │   └── ...
-        │
-        └── 2026-06/
 ```
 
 ---
 
-# Arquivo reports.csv
+# 📄 Catálogo de Relatórios
 
-O catálogo contém informações como:
+O catálogo gerado contém informações importantes para rastreabilidade dos documentos:
 
 | Campo | Descrição |
-|--------|-----------|
+|---------|---------|
 | ticker | Código do FII |
-| titulo | Título da notícia |
-| id_noticia | ID da notícia na B3 |
-| id_documento | ID do documento no FNET |
-| data_publicacao | Data de publicação |
+| titulo | Título da publicação |
+| id_noticia | ID da notícia |
+| id_documento | ID do documento |
+| data_publicacao | Data da publicação |
+| competencia | Competência identificada |
 | pdf_url | URL do PDF |
+| pdf_path | Caminho local do arquivo |
 
 ---
 
-# Tratamento de Duplicidades
+# 🛡️ Tratamento de Duplicidades
 
-Alguns FIIs podem publicar mais de uma versão do Relatório Gerencial durante o mesmo mês.
+Muitos FIIs publicam correções dos relatórios durante o mesmo mês.
 
 Exemplo:
 
-| Publicação | Situação |
-|------------|----------|
-| 01/06 | Versão inicial |
+| Data | Evento |
+|--------|--------|
+| 01/06 | Publicação inicial |
 | 02/06 | Correção |
 | 03/06 | Versão final |
 
-O projeto identifica automaticamente todas as versões disponíveis e mantém apenas a publicação mais recente para download.
+O sistema identifica automaticamente todas as versões disponíveis e mantém apenas a publicação mais recente.
 
-Isso evita downloads duplicados e garante que apenas o documento válido seja armazenado.
+Benefícios:
+
+- Evita downloads duplicados
+- Reduz armazenamento desnecessário
+- Garante consistência dos dados
 
 ---
 
-# Roadmap
+# 📌 Git Ignore Recomendado
+
+```gitignore
+# Ambiente virtual
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Variáveis de ambiente
+.env
+
+# Dados gerados
+data/raw/
+data/processed/
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+```
+
+---
+
+# 🗺️ Roadmap
 
 ## Ingestão
 
 - [x] Consulta à API da B3
-- [x] Download automático dos PDFs
+- [x] Busca por ticker
+- [x] Download dos PDFs
 - [x] Organização por competência
-- [x] Catálogo dos documentos
-- [x] Validação da versão mais recente
+- [x] Catálogo consolidado
 
 ## Processamento
 
-- [ ] OCR
-- [ ] Extração de texto
-- [ ] Limpeza do conteúdo
-- [ ] Chunking
+- [x] Extração de texto dos PDFs
+- [x] Limpeza textual
+- [x] Metadados dos documentos
+- [x] Exportação estruturada
 
-## Inteligência Artificial
+## Chunking
 
-- [ ] Extração de indicadores
-- [ ] Comparação entre relatórios
-- [ ] Base vetorial
-- [ ] RAG
-- [ ] Chat com documentos
+- [x] Segmentação dos documentos
+- [x] Exportação dos chunks
+
+## Embeddings
+
+- [ ] Geração de embeddings
+- [ ] Avaliação de modelos
+- [ ] Banco vetorial
+
+## RAG
+
+- [ ] Busca semântica
+- [ ] Recuperação contextual
+- [ ] Integração com LLMs
 
 ## Analytics
 
+- [ ] Extração de indicadores financeiros
+- [ ] Comparação entre competências
 - [ ] Dashboard
-- [ ] Histórico de indicadores
 - [ ] Alertas automáticos
-- [ ] Evolução patrimonial
 
 ---
 
-# Licença
+# 🤝 Contribuições
+
+Contribuições são bem-vindas.
+
+Sugestões:
+
+- Novos extratores de indicadores
+- Melhorias de performance
+- Novos modelos de embeddings
+- Integração com bancos vetoriais
+- Dashboards analíticos
+
+---
+
+# 📄 Licença
 
 Este projeto está licenciado sob a licença MIT.
 
 ---
 
-# Autor
+# 👨‍💻 Autor
 
 **Caio Chiuchi**
 
-Data Engineer | Machine Learning | Python | Data Engineering | AI
+Data Engineer | Python | Data Engineering | Machine Learning | Artificial Intelligence
 
 LinkedIn:
 https://www.linkedin.com/in/caio-chiuchi-853047156/
