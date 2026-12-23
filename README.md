@@ -1,441 +1,170 @@
 # 📊 FII Analyzer
-
-Pipeline completo para coleta, processamento e preparação de Relatórios Gerenciais de Fundos de Investimento Imobiliário (FIIs) disponibilizados pela B3/FNET.
-
-O objetivo do projeto é construir uma plataforma capaz de automatizar a análise de FIIs utilizando técnicas de Engenharia de Dados, Processamento de Documentos, Busca Semântica e Inteligência Artificial.
-
+ 
+Pipeline em Python que baixa os relatórios gerenciais de Fundos de Investimento Imobiliário (FIIs) na B3/FNET, extrai os indicadores, compara os meses, consulta a cotação e gera um relatório por fundo.
+ 
+Não usa IA paga: a extração e a comparação são feitas em Python.
+ 
+> ⚠️ Os relatórios gerados são apoio à decisão, **não são recomendação de investimento**.
+ 
 ---
-
-# 🎯 Objetivo
-
-O FII Analyzer foi criado para automatizar todo o fluxo de obtenção e preparação de relatórios gerenciais de FIIs, transformando documentos PDF em dados estruturados prontos para análises avançadas e aplicações de IA.
-
-Ao final da evolução do projeto será possível:
-
-- Consultar relatórios históricos de FIIs
-- Comparar competências automaticamente
-- Extrair indicadores financeiros relevantes
-- Realizar buscas semânticas nos documentos
-- Implementar RAG (Retrieval-Augmented Generation)
-- Interagir com os relatórios através de LLMs
-
+ 
+## ✅ Funcionalidades
+ 
+- Consulta à B3/FNET em blocos de 30 dias (janela de 100 dias)
+- Download com validação do PDF
+- Identificação da competência pela capa do relatório (ou estimada pela data de publicação)
+- Extração e limpeza do texto, com o número da página preservado
+- Metadados e chunks por página
+- Extração de indicadores com padrões de texto
+- Comparação com o relatório anterior (melhorou, piorou, estável)
+- Cotação atual, P/VP e dividend yield anualizado
+- Comentário do gestor copiado do relatório mais recente
+- Relatório final em Markdown com conclusão: atrativo, neutro ou caro/arriscado
+ 
 ---
-
-# 🚀 Funcionalidades Implementadas
-
-## Ingestão de Dados
-
-- Consulta automática à API da B3/FNET
-- Busca de relatórios por ticker
-- Filtragem de Relatórios Gerenciais
-- Identificação de versões duplicadas
-- Seleção automática da versão mais recente
-- Download automático dos PDFs
-- Organização por competência
-- Geração de catálogo de documentos
-
-## Processamento
-
-- Leitura automática dos PDFs
-- Extração do conteúdo textual
-- Limpeza e normalização dos textos
-- Geração de metadados
-- Exportação dos documentos processados
-
-## Chunking
-
-- Segmentação dos documentos em chunks
-- Preparação para embeddings
-- Exportação estruturada dos chunks
-
----
-
-# 🏗️ Arquitetura do Projeto
-
+ 
+## 🏗️ Estrutura
+ 
 ```text
 FII_Project/
-
 ├── config/
-│   └── fiis.yaml
-│
-├── data/
-│   ├── metadata/
-│   ├── processed/
-│   └── raw/
-│
+│   ├── fiis.yaml          # fundos monitorados
+│   └── criterios.yaml     # limites da conclusão e títulos do comentário
 ├── src/
-│
-│   ├── clients/
-│   │   ├── b3_client.py
-│   │   └── http_client.py
-│   │
-│   ├── ingestion/
-│   │   ├── pdf_downloader.py
-│   │   ├── pdf_link_extractor.py
-│   │   └── report_catalog.py
-│   │
-│   ├── processing/
-│   │   ├── pdf_reader.py
-│   │   ├── cleaner.py
-│   │   ├── processor.py
-│   │   ├── metadata.py
-│   │   ├── exporter.py
-│   │   └── processing_pipeline.py
-│   │
-│   ├── chunking/
-│   │   ├── chunker.py
-│   │   └── chunk_exporter.py
-│   │
-│   ├── pipelines/
-│   │   ├── download_pipeline.py
-│   │   └── processing_pipeline.py
-│   │
-│   ├── utils/
-│   │
 │   ├── main.py
-│   └── __init__.py
-│
+│   ├── clients/           # b3_client.py, http_client.py
+│   ├── ingestion/         # catálogo, download, competência
+│   ├── processing/        # leitura, limpeza, metadados, exportação
+│   ├── chunking/          # chunker.py, chunk_exporter.py
+│   ├── analysis/          # extrator, comparador, preço, comentários, relatório
+│   ├── pipelines/         # download e processamento
+│   └── utils/             # date_utils.py
 ├── requirements.txt
-├── .gitignore
-├── .env
 └── README.md
 ```
-
+ 
 ---
-
-# 🔄 Fluxo de Processamento
-
-```text
-Lista de FIIs
-      │
-      ▼
-Leitura do fiis.yaml
-      │
-      ▼
-Consulta API B3/FNET
-      │
-      ▼
-Busca de comunicados
-      │
-      ▼
-Filtra Relatórios Gerenciais
-      │
-      ▼
-Valida versões duplicadas
-      │
-      ▼
-Seleciona versão mais recente
-      │
-      ▼
-Download dos PDFs
-      │
-      ▼
-Geração do catálogo
-      │
-      ▼
-Leitura dos PDFs
-      │
-      ▼
-Extração de texto
-      │
-      ▼
-Limpeza do conteúdo
-      │
-      ▼
-Geração de metadados
-      │
-      ▼
-Exportação estruturada
-      │
-      ▼
-Chunking dos documentos
-      │
-      ▼
-Exportação dos chunks
-      │
-      ▼
-Preparação para Embeddings
-```
-
----
-
-# ⚙️ Tecnologias Utilizadas
-
-### Linguagem
-
-- Python 3.11+
-
-### Bibliotecas
-
-- Pandas
-- Requests
-- BeautifulSoup4
-- PyYAML
-- Pathlib
-
-### Próximas Tecnologias
-
-- LangChain
-- ChromaDB
-- OpenAI
-- Sentence Transformers
-- FAISS
-
----
-
-# 📦 Instalação
-
-Clone o repositório:
-
+ 
+## 📦 Instalação
+ 
+Requer Python 3.11 ou superior. Comandos para Git Bash no Windows:
+ 
 ```bash
 git clone https://github.com/Chiuchi700/FII_Project.git
-```
-
-Entre na pasta:
-
-```bash
 cd FII_Project
-```
-
-Crie o ambiente virtual:
-
-```bash
 python -m venv .venv
-```
-
-Ative o ambiente conforme o terminal usado:
-
-Git Bash:
-
-```bash
 source .venv/Scripts/activate
-```
-
-PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-Prompt de Comando (cmd.exe):
-
-```bash
-.venv\Scripts\activate
-```
-
-Linux/macOS:
-
-```bash
-source .venv/bin/activate
-```
-
-Instale as dependências:
-
-```bash
 pip install -r requirements.txt
 ```
-
+ 
+No Linux ou macOS, ative com `source .venv/bin/activate`.
+ 
 ---
-
-# 🔧 Configuração
-
-Os FIIs monitorados são definidos em:
-
-```yaml
-config/fiis.yaml
-```
-
-Exemplo:
-
+ 
+## 🔧 Configuração
+ 
+`config/fiis.yaml` recebe o ticker **sem o `11`**:
+ 
 ```yaml
 fiis:
-  - HGLG11
-  - KNRI11
-  - XPLG11
-  - CPTS11
+  - HGLG
 ```
-
+ 
+`config/criterios.yaml` define os limites da conclusão. Os valores são um ponto de partida e devem ser ajustados:
+ 
+```yaml
+p_vp_atrativo: 0.95
+p_vp_caro: 1.05
+dy_minimo: 9.0
+vacancia_maxima: 10.0
+alavancagem_maxima: 20.0
+ 
+titulos_comentarios:
+  - comentarios do gestor
+  - comentario do gestor
+  - palavra do gestor
+  - comentarios da gestao
+  - mensagem do gestor
+```
+ 
 ---
-
-# ▶️ Execução
-
-Executar pipeline completo:
-
+ 
+## ▶️ Execução
+ 
+Sempre a partir da raiz do projeto, nesta ordem:
+ 
 ```bash
-python -m src.main download   # baixa os relatórios
-python -m src.main process    # extrai o texto
-python -m src.main all        # os dois acima
-python -m src.analysis.extrator
+python -m src.main all              # baixa e processa os relatórios
+python -m src.analysis.extrator     # extrai os indicadores
+python -m src.analysis.comparador   # mostra a comparação no terminal (opcional)
+python -m src.analysis.preco        # consulta a cotação
+python -m src.analysis.relatorio    # gera o relatório final
 ```
-
-ou
-
-```bash
-py -m src.main
-```
-
+ 
+Também é possível rodar `python -m src.main download` ou `process` separadamente.
+ 
 ---
-
-# 📁 Estrutura de Saída
-
+ 
+## 📁 Saídas
+ 
 ```text
 data/
-
-├── metadata/
-│
-├── processed/
-│   ├── documents/
-│   ├── metadata/
-│   └── chunks/
-│
-└── raw/
-    └── pdfs/
+├── metadata/reports.csv       # catálogo de documentos
+├── raw/pdfs/AAAA-MM/          # PDFs por competência
+└── processed/
+    ├── texts/                 # texto com marcação de página
+    ├── metadata/              # metadados por documento
+    ├── chunks/                # blocos de texto por página
+    ├── comentarios/           # resumos manuais (opcional)
+    ├── relatorios/            # relatório final por fundo
+    ├── indicadores.csv
+    └── precos.csv
 ```
-
+ 
+A pasta `data/` é ignorada pelo Git.
+ 
 ---
-
-# 📄 Catálogo de Relatórios
-
-O catálogo gerado contém informações importantes para rastreabilidade dos documentos:
-
-| Campo | Descrição |
-|---------|---------|
-| ticker | Código do FII |
-| titulo | Título da publicação |
-| id_noticia | ID da notícia |
-| id_documento | ID do documento |
-| data_publicacao | Data da publicação |
-| competencia | Competência identificada |
-| pdf_url | URL do PDF |
-| pdf_path | Caminho local do arquivo |
-
+ 
+## 💬 Resumo do gestor (opcional)
+ 
+O relatório final já traz o trecho do relatório mais recente. Para incluir também um resumo com as mudanças de tom, salve-o em `data/processed/comentarios/`, com o mesmo nome do `.txt` do mês (por exemplo, `HGLG_2026_11.md`).
+ 
 ---
-
-# 🛡️ Tratamento de Duplicidades
-
-Muitos FIIs publicam correções dos relatórios durante o mesmo mês.
-
-Exemplo:
-
-| Data | Evento |
-|--------|--------|
-| 01/06 | Publicação inicial |
-| 02/06 | Correção |
-| 03/06 | Versão final |
-
-O sistema identifica automaticamente todas as versões disponíveis e mantém apenas a publicação mais recente.
-
-Benefícios:
-
-- Evita downloads duplicados
-- Reduz armazenamento desnecessário
-- Garante consistência dos dados
-
+ 
+## ⚠️ Limitações
+ 
+- Os padrões de extração foram montados para o layout do HGLG. Outros fundos podem exigir ajustes.
+- Texto em imagem não é lido (não há OCR).
+- Tabelas e colunas podem sair fora de ordem na extração.
+- A cotação vem de um endpoint não oficial do Yahoo Finance.
+- Inadimplência e comparação com fundos do mesmo segmento ainda não são calculadas.
+ 
 ---
-
-# 📌 Git Ignore Recomendado
-
-```gitignore
-# Ambiente virtual
-.venv/
-
-# Python
-__pycache__/
-*.pyc
-*.pyo
-
-# Variáveis de ambiente
-.env
-
-# Dados gerados
-data/raw/
-data/processed/
-
-# IDEs
-.vscode/
-.idea/
-
-# Logs
-*.log
-
-# Sistema operacional
-.DS_Store
-Thumbs.db
-```
-
+ 
+## 🗺️ Roadmap
+ 
+- [x] Download e organização por competência
+- [x] Extração de texto e chunking
+- [x] Extração de indicadores
+- [x] Comparação mensal
+- [x] Análise de preço
+- [x] Relatório final
+- [ ] Comando único para a análise
+- [ ] Suporte a outros fundos e segmentos
+- [ ] Histórico de P/VP e dividend yield
+- [ ] Comparação com fundos do mesmo segmento
+- [ ] Testes automatizados
+ 
 ---
-
-# 🗺️ Roadmap
-
-## Ingestão
-
-- [x] Consulta à API da B3
-- [x] Busca por ticker
-- [x] Download dos PDFs
-- [x] Organização por competência
-- [x] Catálogo consolidado
-
-## Processamento
-
-- [x] Extração de texto dos PDFs
-- [x] Limpeza textual
-- [x] Metadados dos documentos
-- [x] Exportação estruturada
-
-## Chunking
-
-- [x] Segmentação dos documentos
-- [x] Exportação dos chunks
-
-## Embeddings
-
-- [ ] Geração de embeddings
-- [ ] Avaliação de modelos
-- [ ] Banco vetorial
-
-## RAG
-
-- [ ] Busca semântica
-- [ ] Recuperação contextual
-- [ ] Integração com LLMs
-
-## Analytics
-
-- [ ] Extração de indicadores financeiros
-- [ ] Comparação entre competências
-- [ ] Dashboard
-- [ ] Alertas automáticos
-
----
-
-# 🤝 Contribuições
-
-Contribuições são bem-vindas.
-
-Sugestões:
-
-- Novos extratores de indicadores
-- Melhorias de performance
-- Novos modelos de embeddings
-- Integração com bancos vetoriais
-- Dashboards analíticos
-
----
-
-# 📄 Licença
-
-Este projeto está licenciado sob a licença MIT.
-
----
-
-# 👨‍💻 Autor
-
+ 
+## 👨‍💻 Autor
+ 
 **Caio Chiuchi**
-
-Data Engineer | Python | Data Engineering | Machine Learning | Artificial Intelligence
-
-LinkedIn:
-https://www.linkedin.com/in/caio-chiuchi-853047156/
-
-GitHub:
-https://github.com/Chiuchi700
+ 
+- LinkedIn: https://www.linkedin.com/in/caio-chiuchi-853047156/
+- GitHub: https://github.com/Chiuchi700
+ 
+## 📄 Licença
+ 
+Este projeto está licenciado sob a licença MIT.
+ 
