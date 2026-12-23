@@ -1,6 +1,6 @@
 # src/clients/b3_client.py
-import requests
 from src.clients.http_client import create_session
+from datetime import date, timedelta
 
 
 class B3Client:
@@ -13,22 +13,37 @@ class B3Client:
     )
 
     def buscar_noticias(self, palavra, data_inicial, data_final):
-        params = {
-            "agencia": 18,
-            "palavra": palavra,
-            "dataInicial": data_inicial,
-            "dataFinal": data_final
-        }
 
-        response = self.session.get(
-            f"{self.BASE_URL}/ListarTitulosNoticias",
-            params=params,
-            timeout=30
-        )
-        
-        response.raise_for_status()
+        inicio = date.fromisoformat(data_inicial)
+        fim = date.fromisoformat(data_final)
+        noticias = []
 
-        return response.json()
+        while inicio <= fim:
+            fim_bloco = min(inicio + timedelta(days=29), fim)
+
+            response = self.session.get(
+                f"{self.BASE_URL}/ListarTitulosNoticias",
+                params={
+                    "agencia": 18,
+                    "palavra": palavra,
+                    "dataInicial": inicio.isoformat(),
+                    "dataFinal": fim_bloco.isoformat()
+                },
+                timeout=30
+            )
+            response.raise_for_status()
+
+            try:
+                noticias.extend(response.json())
+            except ValueError:
+                raise RuntimeError(
+                    f"B3 não retornou JSON ({inicio} a {fim_bloco}): "
+                    f"{response.text[:200]!r}"
+                )
+
+            inicio = fim_bloco + timedelta(days=1)
+
+        return noticias
 
     def detalhar_noticia(
         self,
@@ -42,13 +57,11 @@ class B3Client:
             "dataNoticia": data_noticia
         }
 
-        response = requests.get(
+        response = self.session.get(
             f"{self.BASE_URL}/Detail",
             params=params,
             timeout=30
         )
-
-        print(response.url)
 
         response.raise_for_status()
 

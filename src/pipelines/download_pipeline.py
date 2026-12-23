@@ -3,36 +3,24 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from src.ingestion.report_catalog import buscar_relatorios_fii
 from src.ingestion.pdf_downloader import baixar_pdf
-from src.utils.date_utils import get_last_30_days
-from src.utils.path_utils import obter_pasta_relatorio
+from src.ingestion.report_catalog import buscar_relatorios_fii
+from src.utils.date_utils import get_period
+from src.ingestion.competencia import identificar_competencia
 
 
 def run_download_pipeline():
 
-    data_inicial, data_final = get_last_30_days()
+    data_inicial, data_final = get_period()
 
-    with open(
-        "config/fiis.yaml",
-        encoding="utf-8"
-    ) as arquivo:
-
-        fiis = yaml.safe_load(
-            arquivo
-        )["fiis"]
+    with open("config/fiis.yaml", encoding="utf-8") as arquivo:
+        fiis = yaml.safe_load(arquivo)["fiis"]
 
     catalogo = []
 
     for fii in fiis:
-
         print(f"\nBuscando {fii}")
-
-        df = buscar_relatorios_fii(
-            fii,
-            data_inicial,
-            data_final
-        )
+        df = buscar_relatorios_fii(fii, data_inicial, data_final)
 
         if not df.empty:
             catalogo.append(df)
@@ -41,55 +29,43 @@ def run_download_pipeline():
         print("Nenhum relatório encontrado.")
         return
 
-    catalogo = pd.concat(
-        catalogo,
-        ignore_index=True
-    )
-
-    catalogo["data_publicacao"] = pd.to_datetime(
-        catalogo["data_publicacao"]
-    )
-
-    catalogo = catalogo.sort_values(
-        "data_publicacao",
-        ascending=False
-    )
-
-    Path("data/metadata").mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    catalogo = (
-        catalogo
-        .sort_values("data_publicacao")
-        .drop_duplicates(
-            subset=["ticker"],
-            keep="last"
-        )
-        .reset_index(drop=True)
-    )
-
-    catalogo.to_csv(
-        "data/metadata/reports.csv",
-        index=False,
-        encoding="utf-8-sig"
-    )
+    catalogo = pd.concat(catalogo, ignore_index=True)
+    catalogo = catalogo.sort_values("data_publicacao")
 
     print(f"\n{len(catalogo)} PDFs encontrados.\n")
 
+    linhas = []
+
     for _, row in catalogo.iterrows():
+        temporario = Path("data/raw/tmp") / f"{row['ticker']}_{row['id_documento']}.pdf"
 
-        pasta = obter_pasta_relatorio(
-            row["data_publicacao"]
-        )
+        try:
+            baixar_pdf(row["pdf_url"], temporario)
+            competencia, origem = identificar_competencia(
+                temporario, row["data_publicacao"]
+            )
+            destino = Path("data/raw/pdfs") / competencia / f"{row['ticker']}.pdf"
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            # em caso de reapresentação, a versão mais nova sobrescreve
+            temporario.replace(destino)
+        except Exception as erro:
+            print(f"✘ {row['ticker']}: {erro}")
+            continue
 
-        caminho = (
-            pasta
-            / f"{row['ticker']}.pdf"
-        )
+        linhas.append({
+            **row.to_dict(),
+            "competencia": competencia,
+            "competencia_origem": origem,
+            "pdf_path": destino.as_posix()
+        })
 
-        baixar_pdf(
-            row["pdf_url"],
-            caminho
-        )
+    if not linhas:
+        print("Nenhum PDF baixado.")
+        return
+
+    resultado = pd.DataFrame(linhas).drop_duplicates(
+        subset=["ticker", "competencia"], keep="last"
+    )
+
+    Path("data/metadata").mkdir(parents=True, exist_ok=True)
+    resultado.to_csv("data/metadata/reports.csv", index=False, encoding="utf-8-sig")
