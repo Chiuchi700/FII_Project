@@ -1,7 +1,7 @@
 import re
 import unicodedata
 
-import fitz
+import pymupdf as fitz
 
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun",
          "jul", "ago", "set", "out", "nov", "dez"]
