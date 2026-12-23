@@ -1,0 +1,12 @@
+p_vp_atrativo: 0.95
+p_vp_caro: 1.05
+dy_minimo: 9.0
+vacancia_maxima: 10.0
+alavancagem_maxima: 20.0
+
+titulos_comentarios:
+  - comentarios do gestor
+  - comentario do gestor
+  - palavra do gestor
+  - comentarios da gestao
+  - mensagem do gestor
