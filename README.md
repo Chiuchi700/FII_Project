@@ -262,7 +262,10 @@ fiis:
 Executar pipeline completo:
 
 ```bash
-python -m src.main
+python -m src.main download   # baixa os relatórios
+python -m src.main process    # extrai o texto
+python -m src.main all        # os dois acima
+python -m src.analysis.extrator
 ```
 
 ou
