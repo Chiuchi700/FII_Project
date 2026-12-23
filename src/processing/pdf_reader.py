@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List
 
-import fitz
+import pymupdf as fitz
 
 
 @dataclass
@@ -101,7 +101,7 @@ class PDFReader:
         """
 
         return "\n\n".join(
-            page.text
+            f"[PÁGINA {page.page_number}]\n{page.text}"
             for page in document.pages
             if page.text
         )

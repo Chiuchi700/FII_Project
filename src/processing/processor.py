@@ -100,7 +100,7 @@ class Processor:
                 )
 
                 chunks = self.chunker.create_chunks(
-                    text=full_text,
+                    document=document,
                     metadata=metadata
                 )
 

@@ -203,15 +203,27 @@ Crie o ambiente virtual:
 python -m venv .venv
 ```
 
-Ative o ambiente:
+Ative o ambiente conforme o terminal usado:
 
-Windows:
+Git Bash:
+
+```bash
+source .venv/Scripts/activate
+```
+
+PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Prompt de Comando (cmd.exe):
 
 ```bash
 .venv\Scripts\activate
 ```
 
-Linux/Mac:
+Linux/macOS:
 
 ```bash
 source .venv/bin/activate
